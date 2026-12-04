@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Painel inicial{% endblock %}
+{% block content %}
+<section class="hero p-4 p-md-5 mb-4">
+    <p class="eyebrow mb-2">CONTROLE DE ESTOQUE E VALIDADE</p>
+    <h1 class="display-6 fw-bold">Cuidar dos alimentos começa aqui.</h1>
+    <p class="lead mb-0">Uma ferramenta para organizar o estoque da Marmitas Porto e apoiar o combate ao desperdício.</p>
+</section>
+<div class="row g-4">
+    <div class="col-md-6"><section class="card h-100"><div class="card-body p-4"><h2 class="h4">Gerenciamento de produtos</h2><p>Espaço para organizar os produtos e suas quantidades.</p><a class="btn btn-success" href="{{ url_for('pages.produtos') }}">Acessar produtos</a></div></section></div>
+    <div class="col-md-6"><section class="card h-100"><div class="card-body p-4"><h2 class="h4">Controle de validade</h2><p>Espaço para acompanhar as datas de validade dos alimentos.</p><a class="btn btn-outline-success" href="{{ url_for('pages.validade') }}">Acessar validade</a></div></section></div>
+</div>
+{% endblock %}

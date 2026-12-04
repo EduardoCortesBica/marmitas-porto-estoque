@@ -1,0 +1,12 @@
+:root { color-scheme: light; }
+body { background: #f4f8f3; color: #20352a; min-height: 100vh; }
+.site-header { background: #fff; border-bottom: 1px solid #dce8dc; }
+.brand { color: #175c38; font-size: 1.2rem; font-weight: 700; }
+.brand span { font-weight: 400; }
+.nav-links a { color: #285c3c; padding: .5rem .75rem; border-radius: .5rem; text-decoration: none; }
+.nav-links a:hover, .nav-links a[aria-current="page"] { background: #e5f2e6; color: #164d2c; }
+.hero { background: #e1f0e1; border-radius: 1rem; }
+.hero p.lead { max-width: 46rem; }
+.eyebrow { color: #316c42; font-size: .8rem; font-weight: 700; letter-spacing: .08em; }
+.card { border: 1px solid #dce8dc; border-radius: .8rem; }
+a:focus-visible { outline: 3px solid #186336; outline-offset: 3px; }
