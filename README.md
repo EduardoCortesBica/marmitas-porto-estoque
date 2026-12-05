@@ -22,4 +22,4 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe run.py
 ```
 
-Acesse http://127.0.0.1:5000. Para encerrar, pressione `Ctrl+C`. Os comandos não exigem ativar o ambiente virtual. O servidor integrado destina-se ao desenvolvimento local.
+Acesse http://127.0.0.1:5050. Para encerrar, pressione `Ctrl+C`. Os comandos não exigem ativar o ambiente virtual. O servidor integrado destina-se ao desenvolvimento local.
