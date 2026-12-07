@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, current_app
 from app.services import produtos as servico
+from app.services.validade import classificar
 from app.data import produtos as dados
 
 pages = Blueprint("pages", __name__)
@@ -35,7 +36,7 @@ def produto_form(id_produto=None):
             return redirect(url_for("pages.produtos"))
         except ValueError as erro:
             flash(str(erro), "danger")
-    return render_template("produto_form.html", produto=produto, id_produto=id_produto)
+    return render_template("produto_form.html", produto=produto, id_produto=id_produto, unidades=servico.UNIDADES)
 
 
 @pages.route("/produtos/<int:id_produto>/excluir", methods=["GET", "POST"])
@@ -58,4 +59,5 @@ def produto_excluir(id_produto):
 
 @pages.get("/validade")
 def validade():
-    return render_template("validade.html")
+    produtos = dados.listar(current_app.config["DATABASE"])
+    return render_template("validade.html", produtos=classificar(produtos))

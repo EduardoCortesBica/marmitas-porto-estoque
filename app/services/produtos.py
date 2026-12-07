@@ -1,6 +1,8 @@
 from datetime import date
 import math
 
+UNIDADES = ("kg", "g", "L", "ml", "unidade")
+
 
 def validar(formulario):
     nome = formulario.get("nome", "").strip()
@@ -9,6 +11,8 @@ def validar(formulario):
     validade = formulario.get("data_validade", "").strip()
     if not all((nome, unidade, quantidade, validade)):
         raise ValueError("Preencha todos os campos.")
+    if unidade not in UNIDADES:
+        raise ValueError("Selecione uma unidade de medida válida.")
     try:
         numero = float(quantidade.replace(",", "."))
         if not math.isfinite(numero) or numero < 0:

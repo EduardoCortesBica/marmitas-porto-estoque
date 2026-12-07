@@ -12,3 +12,7 @@ body { background: #f4f8f3; color: #20352a; min-height: 100vh; }
 a:focus-visible { outline: 3px solid #186336; outline-offset: 3px; }
 .btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 .nav-links a { min-height: 44px; display: inline-flex; align-items: center; }
+.situacao { display: inline-block; padding: .35rem .6rem; border-radius: .4rem; font-weight: 600; }
+.situacao-valido { color: #15532d; background: #d9f0de; }
+.situacao-proximo { color: #664d03; background: #fff3cd; }
+.situacao-vencido { color: #842029; background: #f8d7da; }
