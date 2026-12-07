@@ -5,6 +5,7 @@ import hmac
 from datetime import timedelta
 
 from flask import Flask, abort, redirect, request, session, url_for
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.data.database import init_db
 from app.routes import pages
@@ -16,6 +17,11 @@ def create_app(config=None):
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     chave = os.environ.get("MARMITAS_SECRET_KEY")
     remoto = os.environ.get("MARMITAS_HTTPS") == "1"
+    proxy = os.environ.get("MARMITAS_PROXY") == "1"
+    if proxy and not remoto:
+        raise RuntimeError("O proxy só pode ser ativado com MARMITAS_HTTPS=1.")
+    if proxy:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
     if remoto and (not chave or len(chave) < 32):
         raise RuntimeError("Em HTTPS configure MARMITAS_SECRET_KEY com pelo menos 32 caracteres.")
     if not chave:
@@ -43,7 +49,7 @@ def create_app(config=None):
             abort(403, "É necessário usar HTTPS.")
         if request.endpoint == "static":
             return
-        if request.endpoint not in ("pages.login",):
+        if request.endpoint not in ("pages.login", "pages.health"):
             token = session.get("auth_token")
             if not token or not autenticacao.sessao_valida(app.config["DATABASE"], token):
                 session.clear()

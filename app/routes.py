@@ -6,8 +6,18 @@ from app.services.validade import classificar, indicadores
 from app.data import produtos as dados
 from app.data import aproveitamentos as dados_aproveitamentos
 from app.data import autenticacao
+from app.data.database import verificar_banco
 
 pages = Blueprint("pages", __name__)
+
+
+@pages.get("/health")
+def health():
+    try:
+        verificar_banco(current_app.config["DATABASE"])
+    except sqlite3.Error:
+        return {"status": "indisponível"}, 503
+    return {"status": "ok"}, 200
 
 
 @pages.route("/login", methods=["GET", "POST"])

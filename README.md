@@ -35,6 +35,46 @@ Para configurar HTTPS, defina `MARMITAS_HTTPS=1` e `MARMITAS_SECRET_KEY` com uma
 
 Para uma implantação remota real, use um servidor de produção com HTTPS e certificado válido; o servidor integrado do Flask não é apropriado para produção. Quando houver proxy reverso, configure o servidor para reconhecer HTTPS e o endereço real do cliente apenas a partir de proxies confiáveis. O limite de tentativas é por endereço de origem, de modo que usuários atrás do mesmo proxy podem compartilhar o bloqueio.
 
+## Publicação no PythonAnywhere gratuito
+
+O procedimento abaixo prepara uma aplicação WSGI na conta **Eduardo64212**. Ele deve ser realizado manualmente após os arquivos do projeto estarem disponíveis no PythonAnywhere. A conta gratuita oferece uma aplicação web e tem limites de recursos e prazo de expiração; confira a [documentação do plano gratuito](https://help.pythonanywhere.com/pages/FreeAccountsFeatures).
+
+1. Envie os arquivos do projeto para `/home/Eduardo64212/marmitas-porto-estoque` usando Files, ou clone o repositório depois de publicá-lo. Não envie `.venv/`, `instance/`, senhas ou chaves. Como o banco não está no repositório, a instalação remota começa com um banco vazio.
+2. Abra um console Bash no PythonAnywhere e execute:
+
+```bash
+cd /home/Eduardo64212/marmitas-porto-estoque
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+umask 077
+.venv/bin/python criar_usuario.py
+chmod 700 instance
+chmod 600 instance/secret.key
+```
+
+   Informe um novo nome de usuário e uma senha de pelo menos 12 caracteres. O comando cria o banco persistente `instance/estoque.sqlite3` e, se ainda não existir, `instance/secret.key`. Não substitua a chave nem o banco em atualizações posteriores. Para transferir dados existentes, faça backup e migre o banco separadamente por um meio seguro.
+3. Na aba **Web**, escolha **Add a new web app**, **Manual configuration** e Python **3.12**. Na seção **Virtualenv**, informe `/home/Eduardo64212/marmitas-porto-estoque/.venv`. Consulte as [instruções oficiais para Flask](https://help.pythonanywhere.com/pages/Flask/).
+4. Abra o arquivo **WSGI configuration file** indicado na aba Web e substitua seu conteúdo pelo seguinte:
+
+```python
+import os
+import sys
+from pathlib import Path
+
+projeto = "/home/Eduardo64212/marmitas-porto-estoque"
+sys.path.insert(0, projeto)
+os.environ["MARMITAS_HTTPS"] = "1"
+os.environ["MARMITAS_PROXY"] = "1"
+os.environ["MARMITAS_SECRET_KEY"] = (Path(projeto) / "instance" / "secret.key").read_text(encoding="utf-8").strip()
+
+from wsgi import application
+```
+
+5. Em **Static files**, configure URL `/static/` para o diretório `/home/Eduardo64212/marmitas-porto-estoque/app/static`. Na aba Web, ative **Force HTTPS** e clique em **Reload**. O HTTPS termina no proxy do PythonAnywhere; não configure certificado no `run.py` para esta implantação.
+6. Abra o domínio indicado na aba Web e acesse `/health`. Na região US, o domínio gratuito segue o formato `eduardo64212.pythonanywhere.com`; na região EU, `eduardo64212.eu.pythonanywhere.com`. A rota responde `200` quando a aplicação e as tabelas estão acessíveis, ou `503` quando a verificação do banco falha. Em seguida, entre com o usuário criado no console.
+
+O modo `MARMITAS_PROXY=1` confia em **um** proxy para o protocolo e o endereço de origem. Ative-o somente atrás do proxy confiável do PythonAnywhere; o serviço informa que apenas o último endereço de `X-Forwarded-For` é garantido. O limite de login é aplicado a esse endereço. A aplicação não deve ser exposta diretamente com esse modo ativo. O cookie exige HTTPS, e o aplicativo recusa requisições interpretadas como HTTP. As datas de validade e aproveitamento usam a data do servidor; confira o fuso horário da conta antes do uso.
+
 ## Testes automatizados e cobertura
 
 Os testes usam `unittest`, o cliente de teste do Flask e bancos SQLite temporários isolados. O banco local do sistema não é usado pelos testes. Para instalar as dependências de desenvolvimento e executar a suíte no PowerShell:
