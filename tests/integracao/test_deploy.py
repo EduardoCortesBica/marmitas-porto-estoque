@@ -1,5 +1,6 @@
 import importlib
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -74,6 +75,37 @@ class TestDeploy(unittest.TestCase):
     def test_proxy_exige_https(self):
         with self.assertRaises(RuntimeError):
             self.criar_app(MARMITAS_PROXY="1")
+
+    def test_csrf_persiste_apos_favicon_e_rota_inexistente(self):
+        app = self.criar_app(MARMITAS_HTTPS="1", MARMITAS_PROXY="1")
+        cliente = app.test_client()
+        headers = {"X-Forwarded-Proto": "https"}
+        for caminho, esperado in (("/favicon.ico", 204), ("/nao-existe", 404), ("/produtos", 200)):
+            with self.subTest(caminho=caminho):
+                login = cliente.get("/login", headers=headers)
+                self.assertEqual(login.headers["Cache-Control"], "no-store")
+                token = re.search(r'name="csrf_token"\s+value="([^"]+)"', login.get_data(as_text=True)).group(1)
+                resposta = cliente.get(caminho, headers=headers, follow_redirects=True)
+                self.assertEqual(resposta.status_code, esperado)
+                with cliente.session_transaction() as sessao:
+                    self.assertEqual(sessao["csrf_token"], token)
+                resposta = cliente.post("/login", headers=headers,
+                                        data={"csrf_token": token, "nome_usuario": "inexistente", "senha": "ficticia"})
+                self.assertEqual(resposta.status_code, 200)
+                self.assertIn("inválidos", resposta.get_data(as_text=True))
+                self.assertEqual(resposta.headers["Cache-Control"], "no-store")
+
+    def test_rota_inexistente_preserva_sessao_autenticada(self):
+        app = self.criar_app()
+        from app.services.autenticacao import criar_usuario
+        criar_usuario(self.banco, "admin", "senha longa de teste")
+        cliente = app.test_client()
+        cliente.get("/login")
+        with cliente.session_transaction() as sessao:
+            token = sessao["csrf_token"]
+        cliente.post("/login", data={"csrf_token": token, "nome_usuario": "admin", "senha": "senha longa de teste"})
+        self.assertEqual(cliente.get("/rota-inexistente", follow_redirects=True).status_code, 404)
+        self.assertEqual(cliente.get("/produtos").status_code, 200)
 
     def test_wsgi_exporta_aplicacao(self):
         sys.modules.pop("wsgi", None)

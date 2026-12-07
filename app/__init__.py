@@ -47,18 +47,26 @@ def create_app(config=None):
     def proteger():
         if remoto and not request.is_secure:
             abort(403, "É necessário usar HTTPS.")
+        if request.endpoint is None:
+            return
         if request.endpoint == "static":
             return
-        if request.endpoint not in ("pages.login", "pages.health"):
+        if request.endpoint not in ("pages.login", "pages.health", "pages.favicon"):
             token = session.get("auth_token")
             if not token or not autenticacao.sessao_valida(app.config["DATABASE"], token):
-                session.clear()
+                session.pop("auth_token", None)
                 return redirect(url_for("pages.login"))
         if request.method in ("POST", "PUT", "PATCH", "DELETE"):
             enviado = request.form.get("csrf_token", "")
             esperado = session.get("csrf_token", "")
             if not esperado or len(enviado) > 256 or not hmac.compare_digest(esperado.encode(), enviado.encode()):
                 abort(400, "Token de segurança inválido ou expirado.")
+
+    @app.after_request
+    def impedir_cache_login(response):
+        if request.endpoint == "pages.login":
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.context_processor
     def csrf_contexto():

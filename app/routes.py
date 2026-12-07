@@ -11,6 +11,11 @@ from app.data.database import verificar_banco
 pages = Blueprint("pages", __name__)
 
 
+@pages.get("/favicon.ico")
+def favicon():
+    return "", 204
+
+
 @pages.get("/health")
 def health():
     try:
