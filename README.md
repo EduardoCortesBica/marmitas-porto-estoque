@@ -52,3 +52,7 @@ Para medir a cobertura das linhas Python do pacote `app` e exibir as linhas não
 ```
 
 Opcionalmente, gere um relatório navegável com `.\.venv\Scripts\python.exe -m coverage html` e abra `htmlcov/index.html`. A medição do pacote `app` não inclui modelos HTML, CSS nem scripts da raiz do projeto.
+
+## Integração contínua
+
+O GitHub Actions executa automaticamente o workflow em pushes para a `main`, em pull requests destinados à `main` e por acionamento manual. Em Ubuntu com Python 3.12, o pipeline instala as dependências, compila os arquivos Python, executa os testes e apresenta a cobertura do pacote `app`. O pipeline falha se a compilação ou os testes falharem, ou se a cobertura ficar abaixo de 80%. Os testes utilizam bancos temporários e não precisam de credenciais reais.

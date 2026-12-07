@@ -1,0 +1,36 @@
+name: Integração contínua
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Build, testes e cobertura
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependências
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Build — compilar arquivos Python
+        run: python -m compileall -q app tests run.py criar_usuario.py
+
+      - name: Testes — executar testes unitários e de integração
+        run: python -m coverage run --source=app -m unittest discover -s tests -v
+
+      - name: Cobertura — exibir relatório e exigir 80%
+        run: python -m coverage report -m --fail-under=80
