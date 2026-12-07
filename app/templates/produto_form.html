@@ -3,6 +3,7 @@
 {% block content %}
 <h1 class="mb-4">{{ 'Editar produto' if id_produto else 'Novo produto' }}</h1>
 <form method="post" class="card card-body p-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     {% if produto.tem_historico %}<p class="alert alert-info">Este produto possui histórico de aproveitamento. Nome e unidade não podem ser alterados; quantidade e data de validade continuam disponíveis para edição.</p>{% endif %}
     <div class="row g-3">
         <div class="col-md-6"><label class="form-label" for="nome">Nome</label><input class="form-control" id="nome" name="nome" value="{{ produto.nome or '' }}" {% if produto.tem_historico %}readonly{% endif %} required></div>

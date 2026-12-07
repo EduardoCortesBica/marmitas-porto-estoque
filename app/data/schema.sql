@@ -20,3 +20,17 @@ CREATE TABLE IF NOT EXISTS Usuarios (
     nome_usuario TEXT NOT NULL UNIQUE,
     senha_hash TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS Sessoes (
+    token_hash TEXT PRIMARY KEY,
+    id_usuario INTEGER NOT NULL,
+    expira_em INTEGER NOT NULL,
+    FOREIGN KEY (id_usuario) REFERENCES Usuarios (id_usuario)
+);
+
+CREATE TABLE IF NOT EXISTS TentativasLogin (
+    origem TEXT PRIMARY KEY,
+    falhas INTEGER NOT NULL,
+    bloqueado_ate INTEGER NOT NULL,
+    inicio_janela INTEGER NOT NULL
+);

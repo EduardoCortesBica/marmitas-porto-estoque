@@ -12,9 +12,12 @@
         <nav class="container py-3 d-flex flex-wrap align-items-center justify-content-between gap-3" aria-label="Navegação principal">
             <a class="brand text-decoration-none" href="{{ url_for('pages.index') }}">Marmitas Porto <span>· Estoque</span></a>
             <div class="d-flex flex-wrap gap-2 nav-links">
+                {% if session.get('auth_token') %}
                 <a href="{{ url_for('pages.index') }}" {% if request.endpoint == 'pages.index' %}aria-current="page"{% endif %}>Painel inicial</a>
                 <a href="{{ url_for('pages.produtos') }}" {% if request.endpoint == 'pages.produtos' %}aria-current="page"{% endif %}>Produtos</a>
                 <a href="{{ url_for('pages.validade') }}" {% if request.endpoint == 'pages.validade' %}aria-current="page"{% endif %}>Validade</a>
+                <form method="post" action="{{ url_for('pages.sair') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline-success" type="submit">Sair</button></form>
+                {% endif %}
             </div>
         </nav>
     </header>

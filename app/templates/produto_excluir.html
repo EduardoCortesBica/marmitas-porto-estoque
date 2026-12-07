@@ -4,6 +4,6 @@
 <h1>Excluir produto</h1>
 <div class="card card-body p-4 mt-3">
     <p>Confirma a exclusão de <strong>{{ produto.nome }}</strong>?</p>
-    <form method="post" class="d-flex flex-wrap gap-2"><button class="btn btn-danger" type="submit">Confirmar exclusão</button><a class="btn btn-outline-secondary" href="{{ url_for('pages.produtos') }}">Cancelar</a></form>
+    <form method="post" class="d-flex flex-wrap gap-2"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger" type="submit">Confirmar exclusão</button><a class="btn btn-outline-secondary" href="{{ url_for('pages.produtos') }}">Cancelar</a></form>
 </div>
 {% endblock %}

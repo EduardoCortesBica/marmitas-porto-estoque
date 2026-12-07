@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7 col-lg-5">
+<h1 class="mb-4">Entrar no sistema</h1>
+<form method="post" class="card card-body p-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="form-label" for="nome_usuario">Usuário</label>
+    <input class="form-control mb-3" id="nome_usuario" name="nome_usuario" autocomplete="username" required>
+    <label class="form-label" for="senha">Senha</label>
+    <input class="form-control mb-4" id="senha" name="senha" type="password" autocomplete="current-password" required>
+    <button class="btn btn-success" type="submit">Entrar</button>
+</form></div></div>
+{% endblock %}

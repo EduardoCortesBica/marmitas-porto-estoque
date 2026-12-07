@@ -2,7 +2,7 @@
 
 Projeto acadêmico do curso de Análise e Desenvolvimento de Sistemas para a **Marmitas Porto**. O sistema pretende organizar o estoque e acompanhar a validade dos alimentos, contribuindo para reduzir o desperdício e para o **ODS 12 — Consumo e Produção Responsáveis**.
 
-O gerenciamento de produtos permite cadastrar, consultar e editar produtos. Produtos com histórico de aproveitamento não podem ser excluídos nem ter nome ou unidade alterados; sua quantidade e data de validade continuam editáveis. A página de validade apresenta os produtos por vencimento, permite registrar o aproveitamento de alimentos dentro da validade e mostra o histórico. Cada registro desconta a quantidade do estoque. Unidades antigas permanecem no banco; ao editar um produto sem histórico que tenha unidade anterior, selecione uma das opções atuais. Autenticação será desenvolvida posteriormente.
+O gerenciamento de produtos permite cadastrar, consultar e editar produtos. Produtos com histórico de aproveitamento não podem ser excluídos nem ter nome ou unidade alterados; sua quantidade e data de validade continuam editáveis. A página de validade apresenta os produtos por vencimento, permite registrar o aproveitamento de alimentos dentro da validade e mostra o histórico. Cada registro desconta a quantidade do estoque. Unidades antigas permanecem no banco; ao editar um produto sem histórico que tenha unidade anterior, selecione uma das opções atuais. O acesso ao estoque exige autenticação.
 
 ## Tecnologias e organização
 
@@ -19,7 +19,18 @@ Instale o Python 3.12 com o instalador oficial e habilite o pip. No PowerShell, 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe criar_usuario.py
 .\.venv\Scripts\python.exe run.py
 ```
 
 Acesse http://127.0.0.1:5050. Para encerrar, pressione `Ctrl+C`. Os comandos não exigem ativar o ambiente virtual. O servidor integrado destina-se ao desenvolvimento local.
+
+Ao criar o usuário, informe o nome e digite a senha duas vezes no terminal; ela não será exibida. A senha deve ter pelo menos 12 caracteres e é guardada como hash scrypt com salt. Não há cadastro público. Para criar outro usuário, execute novamente o comando.
+
+O sistema gera uma chave aleatória em `instance/secret.key` para uso local. Proteja esse arquivo e o banco em `instance/`; ambos são ignorados pelo Git. A sessão expira após uma hora e o botão Sair a invalida. Após cinco tentativas incorretas em 15 minutos, o endereço de origem fica bloqueado por 15 minutos.
+
+## HTTPS para implantação remota
+
+Para configurar HTTPS, defina `MARMITAS_HTTPS=1` e `MARMITAS_SECRET_KEY` com uma chave aleatória persistente de pelo menos 32 caracteres, guardada fora do repositório. Neste modo o cookie exige HTTPS e requisições HTTP são recusadas. O servidor local pode usar os caminhos `MARMITAS_CERTIFICADO` e `MARMITAS_CHAVE_TLS` para um certificado e sua chave privada; ele continua restrito ao endereço local.
+
+Para uma implantação remota real, use um servidor de produção com HTTPS e certificado válido; o servidor integrado do Flask não é apropriado para produção. Quando houver proxy reverso, configure o servidor para reconhecer HTTPS e o endereço real do cliente apenas a partir de proxies confiáveis. O limite de tentativas é por endereço de origem, de modo que usuários atrás do mesmo proxy podem compartilhar o bloqueio.

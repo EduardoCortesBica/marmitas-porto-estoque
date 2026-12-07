@@ -1,12 +1,39 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, current_app, session
 import sqlite3
 from app.services import produtos as servico
 from app.services import aproveitamentos as servico_aproveitamentos
 from app.services.validade import classificar
 from app.data import produtos as dados
 from app.data import aproveitamentos as dados_aproveitamentos
+from app.data import autenticacao
 
 pages = Blueprint("pages", __name__)
+
+
+@pages.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        nome = request.form.get("nome_usuario", "").strip()
+        senha = request.form.get("senha", "")
+        token, bloqueado = autenticacao.autenticar(
+            current_app.config["DATABASE"], nome, senha, request.remote_addr or "desconhecida"
+        )
+        if token:
+            if session.get("auth_token"):
+                autenticacao.encerrar(current_app.config["DATABASE"], session["auth_token"])
+            session.clear()
+            session.permanent = True
+            session["auth_token"] = token
+            return redirect(url_for("pages.index"))
+        flash("Muitas tentativas. Aguarde 15 minutos." if bloqueado else "Usuário ou senha inválidos.", "danger")
+    return render_template("login.html")
+
+
+@pages.post("/sair")
+def sair():
+    autenticacao.encerrar(current_app.config["DATABASE"], session.get("auth_token"))
+    session.clear()
+    return redirect(url_for("pages.login"))
 
 
 @pages.get("/")
