@@ -1,4 +1,5 @@
 import os
+import re
 import tempfile
 import unittest
 from datetime import date, timedelta
@@ -42,6 +43,30 @@ class TestSistema(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 self.assertEqual(self.cliente.get(caminho).status_code, 302)
         self.assertEqual(self.cliente.post("/produtos/1/aproveitar").status_code, 302)
+
+    def indicadores_painel(self):
+        resposta = self.cliente.get("/")
+        self.assertEqual(resposta.status_code, 200)
+        html = resposta.get_data(as_text=True)
+        return {nome: int(re.search(r'id="indicador-' + nome + r'">\s*(\d+)\s*</p>', html).group(1))
+                for nome in ("total", "valido", "proximo", "vencido")}
+
+    def test_painel_sem_produtos(self):
+        self.login()
+        self.assertEqual(self.indicadores_painel(), {"total": 0, "valido": 0, "proximo": 0, "vencido": 0})
+
+    def test_painel_classifica_limites_e_atualiza_apos_edicao(self):
+        self.login()
+        hoje = date.today()
+        with conectar(self.banco) as db:
+            for dias in (-1, 0, 7, 8):
+                db.execute("INSERT INTO Produtos (nome, quantidade, unidade, data_validade) VALUES (?, ?, ?, ?)",
+                           (f"Produto {dias}", 1, "kg", (hoje + timedelta(days=dias)).isoformat()))
+        self.assertEqual(self.indicadores_painel(), {"total": 4, "valido": 1, "proximo": 2, "vencido": 1})
+        self.cliente.get("/produtos/1/editar")
+        self.enviar("/produtos/1/editar", {"nome": "Produto -1", "quantidade": "1", "unidade": "kg",
+                                          "data_validade": (hoje + timedelta(days=8)).isoformat()})
+        self.assertEqual(self.indicadores_painel(), {"total": 4, "valido": 2, "proximo": 2, "vencido": 0})
 
     def test_login_invalido_valido_e_logout_revoga_sessao(self):
         self.cliente.get("/login")

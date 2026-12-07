@@ -6,6 +6,15 @@
     <h1 class="display-6 fw-bold">Cuidar dos alimentos começa aqui.</h1>
     <p class="lead mb-0">Uma ferramenta para organizar o estoque da Marmitas Porto e apoiar o combate ao desperdício.</p>
 </section>
+<section class="mb-4" aria-labelledby="titulo-resumo">
+    <h2 id="titulo-resumo" class="h4 mb-3">Resumo dos produtos</h2>
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-3"><div class="card indicador indicador-total h-100"><div class="card-body"><h3 class="h6"><span aria-hidden="true">▦</span> Total de produtos cadastrados</h3><p class="display-6 fw-bold mb-0" id="indicador-total">{{ indicadores.total }}</p></div></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="card indicador indicador-valido h-100"><div class="card-body"><h3 class="h6"><span aria-hidden="true">✓</span> Dentro da validade</h3><p class="display-6 fw-bold mb-0" id="indicador-valido">{{ indicadores.valido }}</p></div></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="card indicador indicador-proximo h-100"><div class="card-body"><h3 class="h6"><span aria-hidden="true">⚠</span> Próximos ao vencimento</h3><p class="display-6 fw-bold mb-0" id="indicador-proximo">{{ indicadores.proximo }}</p></div></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="card indicador indicador-vencido h-100"><div class="card-body"><h3 class="h6"><span aria-hidden="true">✕</span> Vencidos</h3><p class="display-6 fw-bold mb-0" id="indicador-vencido">{{ indicadores.vencido }}</p></div></div></div>
+    </div>
+</section>
 <div class="row g-4">
     <div class="col-md-6"><section class="card h-100"><div class="card-body p-4"><h2 class="h4">Gerenciamento de produtos</h2><p>Espaço para organizar os produtos e suas quantidades.</p><a class="btn btn-success" href="{{ url_for('pages.produtos') }}">Acessar produtos</a></div></section></div>
     <div class="col-md-6"><section class="card h-100"><div class="card-body p-4"><h2 class="h4">Controle de validade</h2><p>Espaço para acompanhar as datas de validade dos alimentos.</p><a class="btn btn-outline-success" href="{{ url_for('pages.validade') }}">Acessar validade</a></div></section></div>

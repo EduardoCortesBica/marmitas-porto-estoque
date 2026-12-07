@@ -1,4 +1,5 @@
 from datetime import date
+from collections import Counter
 
 
 def classificar(produtos, hoje=None):
@@ -16,3 +17,14 @@ def classificar(produtos, hoje=None):
             item.update(situacao="Dentro da validade", classe="valido", simbolo="✓")
         resultado.append(item)
     return sorted(resultado, key=lambda item: (item["data_validade"], item["nome"], item["id_produto"]))
+
+
+def indicadores(produtos):
+    classificados = classificar(produtos)
+    totais = Counter(produto["classe"] for produto in classificados)
+    return {
+        "total": len(classificados),
+        "valido": totais["valido"],
+        "proximo": totais["proximo"],
+        "vencido": totais["vencido"],
+    }

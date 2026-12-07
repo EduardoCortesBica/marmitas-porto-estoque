@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 import sqlite3
 from app.services import produtos as servico
 from app.services import aproveitamentos as servico_aproveitamentos
-from app.services.validade import classificar
+from app.services.validade import classificar, indicadores
 from app.data import produtos as dados
 from app.data import aproveitamentos as dados_aproveitamentos
 from app.data import autenticacao
@@ -38,7 +38,8 @@ def sair():
 
 @pages.get("/")
 def index():
-    return render_template("index.html")
+    produtos = dados.listar(current_app.config["DATABASE"])
+    return render_template("index.html", indicadores=indicadores(produtos))
 
 
 @pages.get("/produtos")

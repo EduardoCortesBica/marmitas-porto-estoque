@@ -16,3 +16,7 @@ a:focus-visible { outline: 3px solid #186336; outline-offset: 3px; }
 .situacao-valido { color: #15532d; background: #d9f0de; }
 .situacao-proximo { color: #664d03; background: #fff3cd; }
 .situacao-vencido { color: #842029; background: #f8d7da; }
+.indicador-total { color: #203b30; border-left: 5px solid #527766; }
+.indicador-valido { color: #15532d; border-left: 5px solid #32804a; }
+.indicador-proximo { color: #664d03; border-left: 5px solid #bd8c00; }
+.indicador-vencido { color: #842029; border-left: 5px solid #b13d48; }
