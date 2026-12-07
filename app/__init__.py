@@ -11,7 +11,7 @@ from app.routes import pages
 from app.data import autenticacao
 
 
-def create_app():
+def create_app(config=None):
     app = Flask(__name__, instance_relative_config=True)
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     chave = os.environ.get("MARMITAS_SECRET_KEY")
@@ -33,6 +33,8 @@ def create_app():
                       SESSION_COOKIE_SECURE=remoto, SESSION_REFRESH_EACH_REQUEST=False,
                       PERMANENT_SESSION_LIFETIME=timedelta(hours=1))
     app.config["DATABASE"] = str(Path(app.instance_path) / "estoque.sqlite3")
+    if config:
+        app.config.update(config)
     init_db(app.config["DATABASE"])
 
     @app.before_request

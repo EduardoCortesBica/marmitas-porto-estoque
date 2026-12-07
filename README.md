@@ -34,3 +34,21 @@ O sistema gera uma chave aleatória em `instance/secret.key` para uso local. Pro
 Para configurar HTTPS, defina `MARMITAS_HTTPS=1` e `MARMITAS_SECRET_KEY` com uma chave aleatória persistente de pelo menos 32 caracteres, guardada fora do repositório. Neste modo o cookie exige HTTPS e requisições HTTP são recusadas. O servidor local pode usar os caminhos `MARMITAS_CERTIFICADO` e `MARMITAS_CHAVE_TLS` para um certificado e sua chave privada; ele continua restrito ao endereço local.
 
 Para uma implantação remota real, use um servidor de produção com HTTPS e certificado válido; o servidor integrado do Flask não é apropriado para produção. Quando houver proxy reverso, configure o servidor para reconhecer HTTPS e o endereço real do cliente apenas a partir de proxies confiáveis. O limite de tentativas é por endereço de origem, de modo que usuários atrás do mesmo proxy podem compartilhar o bloqueio.
+
+## Testes automatizados e cobertura
+
+Os testes usam `unittest`, o cliente de teste do Flask e bancos SQLite temporários isolados. O banco local do sistema não é usado pelos testes. Para instalar as dependências de desenvolvimento e executar a suíte no PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Para medir a cobertura das linhas Python do pacote `app` e exibir as linhas não cobertas:
+
+```powershell
+.\.venv\Scripts\python.exe -m coverage run --source=app -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m coverage report -m
+```
+
+Opcionalmente, gere um relatório navegável com `.\.venv\Scripts\python.exe -m coverage html` e abra `htmlcov/index.html`. A medição do pacote `app` não inclui modelos HTML, CSS nem scripts da raiz do projeto.
