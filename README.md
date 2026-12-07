@@ -2,7 +2,7 @@
 
 Projeto acadêmico do curso de Análise e Desenvolvimento de Sistemas para a **Marmitas Porto**. O sistema pretende organizar o estoque e acompanhar a validade dos alimentos, contribuindo para reduzir o desperdício e para o **ODS 12 — Consumo e Produção Responsáveis**.
 
-O gerenciamento de produtos permite cadastrar, consultar, editar e excluir produtos sem histórico de aproveitamento. A página de validade apresenta os produtos por vencimento e identifica os vencidos e os próximos ao vencimento. Unidades antigas permanecem no banco; ao editar um produto com unidade anterior, selecione uma das opções atuais. Autenticação e registro de aproveitamentos serão desenvolvidos posteriormente.
+O gerenciamento de produtos permite cadastrar, consultar e editar produtos. Produtos com histórico de aproveitamento não podem ser excluídos nem ter nome ou unidade alterados; sua quantidade e data de validade continuam editáveis. A página de validade apresenta os produtos por vencimento, permite registrar o aproveitamento de alimentos dentro da validade e mostra o histórico. Cada registro desconta a quantidade do estoque. Unidades antigas permanecem no banco; ao editar um produto sem histórico que tenha unidade anterior, selecione uma das opções atuais. Autenticação será desenvolvida posteriormente.
 
 ## Tecnologias e organização
 

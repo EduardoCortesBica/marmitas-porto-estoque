@@ -6,14 +6,40 @@
 <div class="card"><div class="card-body p-4">
 {% if produtos %}
 <div class="table-responsive"><table class="table align-middle">
-    <thead><tr><th scope="col">Produto</th><th scope="col">Quantidade</th><th scope="col">Unidade</th><th scope="col">Validade</th><th scope="col">Dias restantes</th><th scope="col">Situação</th></tr></thead>
+    <thead><tr><th scope="col">Produto</th><th scope="col">Quantidade</th><th scope="col">Unidade</th><th scope="col">Validade</th><th scope="col">Dias restantes</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead>
     <tbody>{% for produto in produtos %}<tr>
         <td>{{ produto.nome }}</td><td>{{ produto.quantidade }}</td><td>{{ produto.unidade }}</td>
         <td>{{ produto.data_validade[8:10] }}/{{ produto.data_validade[5:7] }}/{{ produto.data_validade[:4] }}</td>
         <td>{{ produto.dias_restantes }}</td>
         <td><span class="situacao situacao-{{ produto.classe }}"><span aria-hidden="true">{{ produto.simbolo }}</span> {{ produto.situacao }}</span></td>
+        <td>{% if produto.dias_restantes >= 0 and produto.quantidade > 0 %}
+            <details>
+                <summary class="btn btn-outline-success">Registrar aproveitamento</summary>
+                <form method="post" action="{{ url_for('pages.registrar_aproveitamento', id_produto=produto.id_produto) }}" class="mt-3">
+                    <label class="form-label" for="quantidade-{{ produto.id_produto }}">Quantidade ({{ produto.unidade }})</label>
+                    <input class="form-control mb-2" id="quantidade-{{ produto.id_produto }}" name="quantidade" type="number" min="0" step="any" max="{{ produto.quantidade }}" required>
+                    <label class="form-label" for="descricao-{{ produto.id_produto }}">Descrição da utilização</label>
+                    <textarea class="form-control mb-2" id="descricao-{{ produto.id_produto }}" name="descricao" maxlength="300" rows="2" required></textarea>
+                    <button class="btn btn-success" type="submit">Salvar aproveitamento</button>
+                </form>
+            </details>
+        {% else %}—{% endif %}</td>
     </tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<p class="mb-0">Nenhum produto cadastrado.</p>{% endif %}
 </div></div>
+<section class="mt-5" aria-labelledby="titulo-historico">
+    <h2 id="titulo-historico" class="h4 mb-3">Histórico de aproveitamentos</h2>
+    <div class="card"><div class="card-body p-4">
+    {% if historico %}
+    <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th scope="col">Data</th><th scope="col">Produto</th><th scope="col">Quantidade</th><th scope="col">Unidade atual</th><th scope="col">Descrição</th></tr></thead>
+        <tbody>{% for item in historico %}<tr>
+            <td>{{ item.data_aproveitamento[8:10] }}/{{ item.data_aproveitamento[5:7] }}/{{ item.data_aproveitamento[:4] }}</td>
+            <td>{{ item.nome }}</td><td>{{ item.quantidade }}</td><td>{{ item.unidade }}</td><td>{{ item.descricao }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="mb-0">Nenhum aproveitamento registrado.</p>{% endif %}
+    </div></div>
+</section>
 {% endblock %}

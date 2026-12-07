@@ -3,15 +3,20 @@
 {% block content %}
 <h1 class="mb-4">{{ 'Editar produto' if id_produto else 'Novo produto' }}</h1>
 <form method="post" class="card card-body p-4">
+    {% if produto.tem_historico %}<p class="alert alert-info">Este produto possui histórico de aproveitamento. Nome e unidade não podem ser alterados; quantidade e data de validade continuam disponíveis para edição.</p>{% endif %}
     <div class="row g-3">
-        <div class="col-md-6"><label class="form-label" for="nome">Nome</label><input class="form-control" id="nome" name="nome" value="{{ produto.nome or '' }}" required></div>
+        <div class="col-md-6"><label class="form-label" for="nome">Nome</label><input class="form-control" id="nome" name="nome" value="{{ produto.nome or '' }}" {% if produto.tem_historico %}readonly{% endif %} required></div>
         <div class="col-md-6"><label class="form-label" for="quantidade">Quantidade</label><input class="form-control" id="quantidade" name="quantidade" type="number" min="0" step="any" value="{{ produto.quantidade if produto.quantidade is defined else '' }}" required></div>
         <div class="col-md-6"><label class="form-label" for="unidade">Unidade</label>
+            {% if produto.tem_historico %}
+            <input class="form-control" id="unidade" name="unidade" value="{{ produto.unidade }}" readonly required>
+            {% else %}
             <select class="form-select" id="unidade" name="unidade" required>
                 <option value="">Selecione uma unidade</option>
                 {% if produto.unidade and produto.unidade not in unidades %}<option value="" selected disabled>Unidade anterior: {{ produto.unidade }} — selecione uma opção</option>{% endif %}
                 {% for unidade in unidades %}<option value="{{ unidade }}" {% if produto.unidade == unidade %}selected{% endif %}>{{ unidade }}</option>{% endfor %}
             </select>
+            {% endif %}
         </div>
         <div class="col-md-6"><label class="form-label" for="data_validade">Data de validade</label><input class="form-control" id="data_validade" name="data_validade" type="date" value="{{ produto.data_validade or '' }}" required></div>
     </div>

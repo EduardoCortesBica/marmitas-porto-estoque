@@ -1,7 +1,10 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, current_app
+import sqlite3
 from app.services import produtos as servico
+from app.services import aproveitamentos as servico_aproveitamentos
 from app.services.validade import classificar
 from app.data import produtos as dados
+from app.data import aproveitamentos as dados_aproveitamentos
 
 pages = Blueprint("pages", __name__)
 
@@ -20,22 +23,29 @@ def produtos():
 @pages.route("/produtos/<int:id_produto>/editar", methods=["GET", "POST"])
 def produto_form(id_produto=None):
     banco = current_app.config["DATABASE"]
-    produto = dados.buscar(banco, id_produto) if id_produto else {}
+    with dados.conectar(banco) as conexao:
+        produto = dados.buscar_com_historico(conexao, id_produto) if id_produto else {}
     if id_produto and produto is None:
         abort(404)
     if request.method == "POST":
         produto = request.form.to_dict()
         try:
-            valores = servico.validar(produto)
             if id_produto:
-                if not dados.salvar(banco, valores, id_produto):
+                if not dados.editar(banco, id_produto, produto, servico.validar_edicao):
                     abort(404)
             else:
-                dados.salvar(banco, valores)
+                dados.salvar(banco, servico.validar(produto))
             flash("Produto salvo com sucesso.", "success")
             return redirect(url_for("pages.produtos"))
         except ValueError as erro:
             flash(str(erro), "danger")
+            if id_produto:
+                with dados.conectar(banco) as conexao:
+                    atual = dados.buscar_com_historico(conexao, id_produto)
+                if atual is None:
+                    abort(404)
+                if atual["tem_historico"]:
+                    produto.update(nome=atual["nome"], unidade=atual["unidade"], tem_historico=True)
     return render_template("produto_form.html", produto=produto, id_produto=id_produto, unidades=servico.UNIDADES)
 
 
@@ -59,5 +69,20 @@ def produto_excluir(id_produto):
 
 @pages.get("/validade")
 def validade():
-    produtos = dados.listar(current_app.config["DATABASE"])
-    return render_template("validade.html", produtos=classificar(produtos))
+    banco = current_app.config["DATABASE"]
+    produtos = dados.listar(banco)
+    return render_template("validade.html", produtos=classificar(produtos),
+                           historico=dados_aproveitamentos.listar(banco))
+
+
+@pages.post("/produtos/<int:id_produto>/aproveitar")
+def registrar_aproveitamento(id_produto):
+    try:
+        servico_aproveitamentos.registrar(current_app.config["DATABASE"], id_produto, request.form)
+        flash("Aproveitamento registrado e estoque atualizado.", "success")
+    except ValueError as erro:
+        flash(str(erro), "danger")
+    except sqlite3.Error:
+        current_app.logger.exception("Erro ao registrar aproveitamento")
+        flash("Não foi possível registrar o aproveitamento. Tente novamente.", "danger")
+    return redirect(url_for("pages.validade"))
