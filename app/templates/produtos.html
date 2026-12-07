@@ -1,7 +1,19 @@
 {% extends 'base.html' %}
 {% block title %}Produtos{% endblock %}
 {% block content %}
-<p class="eyebrow">ESTOQUE</p>
-<h1 class="mb-3">Gerenciamento de produtos</h1>
-<div class="card"><div class="card-body p-4"><p class="mb-0">O cadastro e a consulta de produtos serão disponibilizados nas próximas etapas.</p></div></div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><p class="eyebrow mb-1">ESTOQUE</p><h1>Gerenciamento de produtos</h1></div>
+    <a class="btn btn-success" href="{{ url_for('pages.produto_form') }}">Novo produto</a>
+</div>
+<div class="card"><div class="card-body p-4">
+{% if produtos %}
+<div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th scope="col">Nome</th><th scope="col">Quantidade</th><th scope="col">Unidade</th><th scope="col">Validade</th><th scope="col">Ações</th></tr></thead>
+    <tbody>{% for produto in produtos %}<tr>
+        <td>{{ produto.nome }}</td><td>{{ produto.quantidade }}</td><td>{{ produto.unidade }}</td><td>{{ produto.data_validade[8:10] }}/{{ produto.data_validade[5:7] }}/{{ produto.data_validade[:4] }}</td>
+        <td><div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-success" href="{{ url_for('pages.produto_form', id_produto=produto.id_produto) }}">Editar</a><a class="btn btn-outline-danger" href="{{ url_for('pages.produto_excluir', id_produto=produto.id_produto) }}">Excluir</a></div></td>
+    </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="mb-0">Nenhum produto cadastrado.</p>{% endif %}
+</div></div>
 {% endblock %}

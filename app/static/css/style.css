@@ -10,3 +10,5 @@ body { background: #f4f8f3; color: #20352a; min-height: 100vh; }
 .eyebrow { color: #316c42; font-size: .8rem; font-weight: 700; letter-spacing: .08em; }
 .card { border: 1px solid #dce8dc; border-radius: .8rem; }
 a:focus-visible { outline: 3px solid #186336; outline-offset: 3px; }
+.btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.nav-links a { min-height: 44px; display: inline-flex; align-items: center; }

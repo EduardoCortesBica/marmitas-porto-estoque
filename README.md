@@ -2,7 +2,7 @@
 
 Projeto acadêmico do curso de Análise e Desenvolvimento de Sistemas para a **Marmitas Porto**. O sistema pretende organizar o estoque e acompanhar a validade dos alimentos, contribuindo para reduzir o desperdício e para o **ODS 12 — Consumo e Produção Responsáveis**.
 
-Nesta etapa estão disponíveis a estrutura, o banco de dados e a navegação. Cadastros, autenticação e alertas serão desenvolvidos posteriormente.
+O gerenciamento de produtos permite cadastrar, consultar, editar e excluir produtos sem histórico de aproveitamento. Autenticação, alertas e registro de aproveitamentos serão desenvolvidos posteriormente.
 
 ## Tecnologias e organização
 
